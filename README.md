@@ -90,6 +90,35 @@ Import-Csv results.csv | Where-Object risk -eq CANDIDATE
    at their domain, or a national CERT.
 3. Do not share the host name publicly until they have time to fix it.
 
+## Server-side script (for server owners)
+
+The scanner above only looks from outside. To really check and fix a server, the
+owner can run `server/nemesiis-server-check.ps1` **on their own Windows server**.
+It needs PowerShell and an Administrator window.
+
+What it does:
+
+1. Checks if IIS and the .NET Framework are installed.
+2. Asks Windows Update if a fix for CVE-2026-142748 is waiting to be installed.
+3. Gives a result: `NOT PATCHED`, `LIKELY PATCHED`, or `UNKNOWN`.
+4. Looks for signs of an attack (odd long web requests, recently changed web files).
+   These checks are only hints. A clean result does not prove the server is safe.
+
+By default it only reports and changes nothing. Examples:
+
+```
+.\server\nemesiis-server-check.ps1                  # report only
+.\server\nemesiis-server-check.ps1 -Apply -WhatIf   # show what would be installed
+.\server\nemesiis-server-check.ps1 -Apply           # install the fix (asks first)
+.\server\nemesiis-server-check.ps1 -Apply -Reboot   # install and restart if needed
+```
+
+Notes:
+
+- It installs only the update for this CVE. It never restarts unless you add `-Reboot`.
+- The fix does not work until the server restarts.
+- Try it on a test server first. It has not been tested on every Windows version.
+
 ## How to fix (for server owners)
 
 Install the Microsoft security update for CVE-2026-142748 and restart if needed.
