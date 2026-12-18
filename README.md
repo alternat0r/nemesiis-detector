@@ -38,7 +38,86 @@ For each host, the tool sends normal web requests, like a browser does:
 - Python 3.8 or newer
 - No extra packages needed
 
-## How to use
+## Step by step guide
+
+### Step 1: Get the scripts
+
+Pick one way.
+
+**Way A: Git (recommended)**
+
+```
+git clone https://github.com/alternat0r/nemesiis-detector.git
+cd nemesiis-detector
+```
+
+**Way B: Download ZIP (no Git needed)**
+
+1. Open https://github.com/alternat0r/nemesiis-detector in your browser.
+2. Click the green **Code** button, then **Download ZIP**.
+3. Unzip the file. Open the new folder in a terminal.
+
+### Step 2: Choose what you want to do
+
+| I want to... | Use this | Where to run it |
+|---|---|---|
+| Check public websites from outside | `nemesiis-detector.py` | Any computer with Python |
+| Check and patch my own Windows server | `server/nemesiis-server-check.ps1` | On the server itself |
+
+### Option 1: Check websites from outside (Python)
+
+1. Install Python 3.8 or newer. Check it with `python --version`.
+2. Make a file called `hosts.txt`. Write one site on each line:
+   ```
+   example.com
+   https://www.example.org
+   ```
+3. Run the scan:
+   ```
+   python nemesiis-detector.py hosts.txt
+   ```
+   Or scan one site only: `python nemesiis-detector.py example.com`
+4. Wait until you see `Done`. The results are in `results.csv`.
+5. Open `results.csv` in Excel or a text editor. Look at the `risk` column.
+   Any `CANDIDATE` needs a check by the owner. See "If you find a CANDIDATE" below.
+
+### Option 2: Check and patch your own server (PowerShell)
+
+Do this on the Windows server you own. Test on a test server first.
+
+1. Copy the `server` folder to the server (or do Step 1 on the server).
+2. Open the Start menu, type `PowerShell`, right-click it, and choose
+   **Run as administrator**.
+3. Go to the folder:
+   ```
+   cd C:\path\to\nemesiis-detector\server
+   ```
+4. If Windows blocks the script, allow it for this window only:
+   ```
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+   ```
+5. Run the check. This only reports. It changes nothing:
+   ```
+   .\nemesiis-server-check.ps1
+   ```
+6. Read the result:
+   - `NOT PATCHED` means the fix is waiting to be installed. Go to step 7.
+   - `LIKELY PATCHED` means a known fix is installed. Double check in the Microsoft advisory.
+   - `UNKNOWN` means the script could not tell. Check the Microsoft advisory.
+   - Yellow lines mean possible signs of attack. See "Server-side script" below. They are hints only.
+7. See what the fix would install, without installing it:
+   ```
+   .\nemesiis-server-check.ps1 -Apply -WhatIf
+   ```
+8. Install the fix. It will ask you to confirm:
+   ```
+   .\nemesiis-server-check.ps1 -Apply
+   ```
+9. Restart the server. The fix does not work until you restart.
+   (Or add `-Reboot` in step 8 to restart automatically.)
+10. Run step 5 again. The result should now say `LIKELY PATCHED`.
+
+## More ways to use the scanner
 
 Scan one host:
 
